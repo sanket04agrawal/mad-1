@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Influencer Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding-top: 4rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Influencer Dashboard</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/sp_search">Search</a></li>
+                 
+                    <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h2>Welcome, {{ influencer.name }}</h2>
+        <p><strong>Email:</strong> {{ influencer.email }}</p>
+        <p><strong>Category:</strong> {{ influencer.category }}</p>
+        <p><strong>Niche:</strong> {{ influencer.niche }}</p>
+        <p><strong>Reach:</strong> {{ influencer.reach }}</p>
+
+        <hr>
+
+        <h3>Active Campaigns</h3>
+        <div class="mb-4">
+            {% for campaign in active_campaigns %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ campaign.name }}</h5>
+                    <p class="card-text">{{ campaign.description }}</p>
+                    <p class="card-text"><small class="text-muted">Budget: ${{ campaign.budget }}</small></p>
+                  
+                </div>
+            </div>
+            {% else %}
+            <p>No active campaigns found.</p>
+            {% endfor %}
+        </div>
+
+        
+
+        <h3>All Campaigns</h3>
+        <ul class="list-group">
+            {% for campaign in all_campaigns %}
+                {% if campaign.visibility == 'public' %}
+                <li class="list-group-item campaign-item">
+                    <h5>{{ campaign.name }}</h5>
+                    <p>{{ campaign.description }}</p>
+                    <p><strong>Start Date:</strong> {{ campaign.start_date.strftime('%Y-%m-%d') }}</p>
+                    <p><strong>End Date:</strong> {{ campaign.end_date.strftime('%Y-%m-%d') }}</p>
+                    <p><strong>Budget:</strong> ${{ campaign.budget }}</p>
+
+                    {% set existing_request = ad_requests | selectattr('campaign_id', 'equalto', campaign.id) | first %}
+                    {% if existing_request %}
+                        {% if existing_request.status == 'Pending' %}
+                            <span>Status: Pending</span>
+                        {% elif existing_request.status == 'Accepted' %}
+                            <span>Status: Accepted</span>
+                        {% elif existing_request.status == 'Rejected' %}
+                            <span>Status: Rejected</span>
+                        {% endif %}
+                    {% else %}
+                        <form action="{{ url_for('request_ad', campaign_id=campaign.id) }}" method="POST">
+                            <button type="submit" class="btn btn-primary">Request Ad</button>
+                        </form>
+                    {% endif %}
+                </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+
+        <hr>
+
+        <h3>Requests from Sponsors</h3>
+        <ul class="list-group">
+            {% for request in influencer_requests %}
+            <li class="list-group-item">
+                <strong>Campaign:</strong> {{ request.campaign.name }}<br>
+                <strong>Sponsor:</strong> {{ request.sponsor.company_name }}<br>
+                <strong>Status:</strong> {{ request.status }}<br>
+                <strong>Budget:</strong> {{ request.campaign.budget }}<br>
+                
+                {% if request.status == 'Pending' %}
+                <form action="{{ url_for('respond_influencer_request', request_id=request.id) }}" method="POST" class="d-inline">
+                    <button type="submit" name="action" value="accept" class="btn btn-success btn-sm">Accept</button>
+                    <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm">Reject</button>
+                </form>
+                {% endif %}
+                        <!-- Messaging Option -->
+               
+                <form action="{{ url_for('send_message') }}" method="POST" class="mt-2">
+                    <input type="hidden" name="receiver_id" value="{{ request.sponsor.id }}">
+                    <input type="hidden" name="campaign_id" value="{{ request.campaign.id }}">
+                    <div class="input-group">
+                        <input type="text" name="message_content" class="form-control" placeholder="Type your message">
+                        <button type="submit" class="btn btn-primary btn-sm">Send</button>
+                    </div>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"></script>
+</body>
+</html>

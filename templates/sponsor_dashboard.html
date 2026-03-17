@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sponsor Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding-top: 4rem;
+        }
+        .card-status {
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Sponsor Dashboard</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/sp_profile">Profile</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/sp_campaigns">Campaigns</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/sp_search">Search</a></li>
+                 
+                    <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h2>Welcome, {{ sponsor.username }}</h2>
+
+        <h3>Manage Niches</h3>
+        <form action="{{ url_for('create_niche') }}" method="POST" class="mb-3">
+            <div class="mb-3">
+                <label for="nicheName" class="form-label">New Niche Name</label>
+                <input type="text" id="nicheName" name="niche_name" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Niche</button>
+        </form>
+
+        <!-- Display Niches -->
+        <h3>Your Niches</h3>
+        <div class="list-group mb-3">
+            {% for niche in niches %}
+            <a href="{{ url_for('view_niche', niche_id=niche.id) }}" class="list-group-item list-group-item-action">
+                {{ niche.name }}
+            </a>
+            {% endfor %}
+        </div>
+
+        
+
+        <h3>Send Request to Influencers</h3>
+        <form action="/send_influencer_request" method="POST">
+            <div class="mb-3">
+                <label for="campaignSelect" class="form-label">Select Campaign</label>
+                <select id="campaignSelect" name="campaign_id" class="form-select">
+                    {% for campaign in campaigns %}
+                    <option value="{{ campaign.id }}">{{ campaign.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="influencerSelect" class="form-label">Select Influencer</label>
+                <select id="influencerSelect" name="influencer_id" class="form-select">
+                    {% for influencer in influencers %}
+                    <option value="{{ influencer.id }}">{{ influencer.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Send Request</button>
+        </form>
+
+        <h3>Status of Sent Requests</h3>
+<div class="row">
+    {% for request in influencer_requests %}
+    <div class="col-md-4 card-status">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ request.influencer.name }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ request.campaign.name }}</h6>
+                <p class="card-text">Status: {{ request.status }}</p>
+                <form action="{{ url_for('remove_request', request_id=request.id) }}" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+
+<h3>Messages</h3>
+<div class="list-group">
+    {% for message in messages %}
+    <div class="list-group-item">
+        <h5>From: {{ message.sender_id }}</h5>
+        <h5>To: {{ message.receiver_id }}</h5>
+        <p>{{ message.content }}</p>
+        <small class="text-muted">Sent at: {{ message.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+        {% if message.receiver_id == sponsor.id %}
+        <form action="{{ url_for('delete_message', message_id=message.id) }}" method="POST" style="display:inline;">
+            <button type="submit" class="btn btn-danger btn-sm mt-2">Remove</button>
+        </form>
+        {% endif %}
+    </div>
+    {% else %}
+    <p>No messages available.</p>
+    {% endfor %}
+</div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

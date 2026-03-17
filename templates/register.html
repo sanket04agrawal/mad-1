@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f8f9fa;
+            margin: 0;
+        }
+        .container {
+            max-width: 500px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-section {
+            display: none;
+        }
+    </style>
+    <script>
+        function toggleFields() {
+            const userType = document.getElementById('user-type').value;
+            const influencerFields = document.getElementById('influencer-section');
+            const sponsorFields = document.getElementById('sponsor-section');
+            if (userType === 'influencer') {
+                influencerFields.style.display = 'block';
+                sponsorFields.style.display = 'none';
+            } else if (userType === 'sponsor') {
+                influencerFields.style.display = 'none';
+                sponsorFields.style.display = 'block';
+            } else {
+                influencerFields.style.display = 'none';
+                sponsorFields.style.display = 'none';
+            }
+        }
+        window.onload = function() {
+            toggleFields();
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h2>Register</h2>
+        <form action="/register" method="post">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label for="user-type">Select User Type:</label>
+                <select class="form-control" id="user-type" name="user_type" required onchange="toggleFields()">
+                    <option value="">Select user type</option>
+                    <option value="sponsor">Sponsor</option>
+                    <option value="influencer">Influencer</option>
+                </select>
+            </div>
+
+            <!-- Influencer Fields -->
+            <div id="influencer-section" class="form-section">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" class="form-control" id="name" name="name">
+                </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <input type="text" class="form-control" id="category" name="category">
+                </div>
+                <div class="form-group">
+                    <label for="niche">Niche</label>
+                    <input type="text" class="form-control" id="niche" name="niche">
+                </div>
+                <div class="form-group">
+                    <label for="reach">Reach</label>
+                    <input type="number" class="form-control" id="reach" name="reach">
+                </div>
+            </div>
+
+            <!-- Sponsor Fields -->
+            <div id="sponsor-section" class="form-section">
+                <div class="form-group">
+                    <label for="company_name">Company Name</label>
+                    <input type="text" class="form-control" id="company_name" name="company_name">
+                </div>
+                <div class="form-group">
+                    <label for="industry">Industry</label>
+                    <input type="text" class="form-control" id="industry" name="industry">
+                </div>
+                <div class="form-group">
+                    <label for="budget">Budget</label>
+                    <input type="number" class="form-control" id="budget" name="budget" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea class="form-control" id="description" name="description"></textarea>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-success">Register</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

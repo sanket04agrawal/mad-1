@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+        <div class="container-fluid">
+           
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/sp_profile">Profile</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/sp-campaigns">Campaigns</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/search">Search</a></li>
+                    
+                    <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 pt-5">
+        <h2>Search</h2>
+        <form action="/sp_search" method="POST">
+            <div class="mb-3">
+                <label for="query" class="form-label">Search</label>
+                <input type="text" class="form-control" id="query" name="query" placeholder="Search for influencers, sponsors, campaigns, niche etc." required>
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+
+        {% if results %}
+            <h3 class="mt-4">Results:</h3>
+            
+            <!-- Influencers -->
+            {% if results['influencers'] %}
+                <h4>Influencers</h4>
+                <ul class="list-group mb-3">
+                    {% for influencer in results['influencers'] %}
+                        <li class="list-group-item">
+                            <strong>Name:</strong> {{ influencer.name }}<br>
+                            <strong>Niche:</strong> {{ influencer.niche }}<br>
+                            <strong>Category:</strong> {{ influencer.category }}<br>
+                            <strong>Reach:</strong> {{ influencer.reach }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            
+            <!-- Sponsors -->
+            {% if results['sponsors'] %}
+                <h4>Sponsors</h4>
+                <ul class="list-group mb-3">
+                    {% for sponsor in results['sponsors'] %}
+                        <li class="list-group-item">
+                            <strong>Company Name:</strong> {{ sponsor.company_name }}<br>
+                            <strong>Industry:</strong> {{ sponsor.industry }}<br>
+                            <strong>Username:</strong> {{ sponsor.username }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            
+            <!-- Campaigns -->
+            {% if results['campaigns'] %}
+                <h4>Campaigns</h4>
+                <ul class="list-group mb-3">
+                    {% for campaign in results['campaigns'] %}
+                        <li class="list-group-item">
+                            <strong>Campaign Name:</strong> {{ campaign.name }}<br>
+                            <strong>Description:</strong> {{ campaign.description }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            
+            <!-- Niches -->
+            {% if results['niches'] %}
+                <h4>Niches</h4>
+                <ul class="list-group mb-3">
+                    {% for niche in results['niches'] %}
+                        <li class="list-group-item">
+                            <strong>Niche Name:</strong> {{ niche.name }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <!-- Niche Campaigns -->
+            {% if results['niche_campaigns'] %}
+                <h4>Campaigns related to Niche</h4>
+                <ul class="list-group">
+                    {% for campaign in results['niche_campaigns'] %}
+                        <li class="list-group-item">
+                            <strong>Campaign Name:</strong> {{ campaign.name }}<br>
+                            <strong>Description:</strong> {{ campaign.description }}<br>
+                            <strong>Niche:</strong> {{ campaign.niche.name }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+        {% endif %}
+        
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
